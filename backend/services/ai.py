@@ -1,6 +1,10 @@
 import os
+
 from openai import OpenAI
 from sqlalchemy.orm import Session
+
+from models import Conversation, Document, Message
+
 
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
@@ -12,20 +16,18 @@ from the available documents, say so clearly rather than guessing. \
 Be precise and reference specific findings when relevant."""
 
 
-def build_document_context(documents) -> str:
+def build_document_context(documents: list[Document]) -> str:
     if not documents:
-        return ""
+        raise ValueError("Must have documents to build from!")
 
     context = "The following inspection documents are available:\n\n"
     for doc in documents:
-        context = f"=== {doc.name} ===\n{doc.content}\n\n"
+        context += f"=== {doc.name} ===\n{doc.content}\n\n"
     return context
 
 
 def build_messages(conversation_id: int, user_message: str, db: Session) -> list[dict]:
-    from models import Conversation, Message
-
-    conversation = db.query(Conversation).filter(Conversation.id == conversation_id).first()
+    conversation = db.query(Conversation).filter(Conversation.id == conversation_id).one_or_none()
     documents = conversation.documents if conversation else []
 
     doc_context = build_document_context(documents)
