@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api/client";
 import { DocumentPanel } from "./components/DocumentPanel";
 import { ChatPanel } from "./components/ChatPanel";
@@ -50,6 +50,19 @@ export default function App() {
   const [activeConversation, setActiveConversation] = useState(null);
   const [selectedDocIds, setSelectedDocIds] = useState([]);
 
+  async function loadConversations() {
+    try {
+      const convs = await api.listConversations();
+      setConversations(convs);
+    } catch (err) {
+      console.error("Failed to load conversations:", err);
+    }
+  }
+
+  useEffect(() => {
+    loadConversations();
+  }, []);
+
   function toggleDocSelect(id) {
     setSelectedDocIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -58,9 +71,9 @@ export default function App() {
 
   async function startConversation(docIds) {
     const conv = await api.createConversation(docIds);
-    setConversations((prev) => [conv, ...prev]);
     setActiveConversation(conv);
     setSelectedDocIds([]);
+    await loadConversations();
   }
 
   return (

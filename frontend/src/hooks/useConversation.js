@@ -7,12 +7,10 @@ export function useConversation(conversationId) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!conversationId) {
-      setMessages([]);
-      return;
-    }
+    setMessages([]);
+    if (!conversationId) return;
     loadMessages();
-  }, []);
+  }, [conversationId]);
 
   async function loadMessages() {
     setError(null);
