@@ -3,6 +3,7 @@ from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Tabl
 from sqlalchemy.orm import relationship
 from database import Base
 
+
 conversation_documents = Table(
     "conversation_documents",
     Base.metadata,
@@ -19,6 +20,9 @@ class Document(Base):
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
+    @property
+    def content_length(self) -> int:
+        return len(self.content)
 
 class Conversation(Base):
     __tablename__ = "conversations"
@@ -29,6 +33,14 @@ class Conversation(Base):
 
     messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
     documents = relationship("Document", secondary=conversation_documents)
+
+    @property
+    def document_ids(self) -> list[int]:
+        return [d.id for d in self.documents]
+
+    @property
+    def message_count(self) -> int:
+        return len(self.messages)
 
 
 class Message(Base):
@@ -41,3 +53,7 @@ class Message(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
     conversation = relationship("Conversation", back_populates="messages")
+
+    @property
+    def content_length(self) -> int:
+        return len(self.content)

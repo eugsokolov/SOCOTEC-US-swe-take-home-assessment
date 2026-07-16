@@ -16,11 +16,8 @@ class DocumentSummary(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class DocumentOut(BaseModel):
-    id: int
-    name: str
+class DocumentOut(DocumentSummary):
     content: str
-    created_at: datetime.datetime
 
     model_config = {"from_attributes": True}
 
@@ -38,10 +35,7 @@ class ConversationSummary(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class ConversationOut(BaseModel):
-    id: int
-    title: str | None
-    created_at: datetime.datetime
+class ConversationOut(ConversationSummary):
     document_ids: list[int]
 
     model_config = {"from_attributes": True}

@@ -9,7 +9,7 @@ router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 
 
 @router.post("", response_model=schemas.ConversationOut, status_code=201)
-def create_conversation(payload: schemas.ConversationCreate, db: Session = Depends(get_db)):
+def create_conversation(payload: schemas.ConversationCreate, db: Session = Depends(get_db)) -> schemas.ConversationOut:
     conversation = Conversation()
 
     if payload.document_ids:
@@ -22,25 +22,20 @@ def create_conversation(payload: schemas.ConversationCreate, db: Session = Depen
     db.commit()
     db.refresh(conversation)
 
-    return {
-        "id": conversation.id,
-        "title": conversation.title,
-        "created_at": conversation.created_at,
-        "document_ids": [d.id for d in conversation.documents],
-    }
+    return schemas.ConversationOut.model_validate(conversation)
 
 
 @router.get("/", response_model=list[schemas.ConversationSummary])
-def list_conversations(db: Session = Depends(get_db)):
+def list_conversations(db: Session = Depends(get_db)) -> list[schemas.ConversationSummary]:
     conversations = db.query(Conversation).order_by(Conversation.created_at.desc()).all()
     return [
-        {"id": c.id, "title": c.title, "created_at": c.created_at, "message_count": len(c.messages)}
+        schemas.ConversationSummary.model_validate(c)
         for c in conversations
     ]
 
 
 @router.post("/{conversation_id}/messages", response_model=schemas.MessageOut)
-def send_message(conversation_id: int, payload: schemas.MessageCreate, db: Session = Depends(get_db)):
+def send_message(conversation_id: int, payload: schemas.MessageCreate, db: Session = Depends(get_db)) -> schemas.MessageOut:
     conversation = db.query(Conversation).filter(Conversation.id == conversation_id).first()
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
@@ -62,11 +57,11 @@ def send_message(conversation_id: int, payload: schemas.MessageCreate, db: Sessi
         conversation.title = payload.content.strip()[:60]
         db.commit()
 
-    return ai_msg
+    return schemas.MessageOut.model_validate(ai_msg)
 
 
 @router.get("/{conversation_id}/messages/", response_model=list[schemas.MessageOut])
-def get_messages(conversation_id: int, db: Session = Depends(get_db)):
+def get_messages(conversation_id: int, db: Session = Depends(get_db)) -> list[schemas.MessageOut]:
     conversation = db.query(Conversation).filter(Conversation.id == conversation_id).first()
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
@@ -77,4 +72,4 @@ def get_messages(conversation_id: int, db: Session = Depends(get_db)):
         .order_by(Message.created_at)
         .all()
     )
-    return messages
+    return [schemas.MessageOut.model_validate(m) for m in messages]
