@@ -17,7 +17,7 @@ async function request(path, options = {}) {
 
 export const api = {
   // Documents
-  listDocuments: () => request("/api/documents"),
+  listDocuments: () => request("/api/documents/"),
   getDocument: (id) => request(`/api/documents/${id}`),
   createDocument: (name, content) =>
     request("/api/documents", {
@@ -27,7 +27,7 @@ export const api = {
   deleteDocument: (id) => request(`/api/documents/${id}`, { method: "DELETE" }),
 
   // Conversations
-  listConversations: () => request("/api/conversations"),
+  listConversations: () => request("/api/conversations/"),
   createConversation: (documentIds) =>
     request("/api/conversations", {
       method: "POST",
@@ -36,7 +36,7 @@ export const api = {
 
   // Messages
   getMessages: (conversationId) =>
-    request(`/api/conversations/${conversationId}/messages`),
+    request(`/api/conversations/${conversationId}/messages/`),
   sendMessage: (conversationId, content) =>
     request(`/api/conversations/${conversationId}/messages`, {
       method: "POST",

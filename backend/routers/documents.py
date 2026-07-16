@@ -7,7 +7,7 @@ import schemas
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
 
-@router.post("/", response_model=schemas.DocumentOut, status_code=201)
+@router.post("", response_model=schemas.DocumentOut, status_code=201)
 def create_document(payload: schemas.DocumentCreate, db: Session = Depends(get_db)):
     if not payload.name.strip():
         raise HTTPException(status_code=422, detail="Document name cannot be empty")

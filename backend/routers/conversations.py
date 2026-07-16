@@ -8,7 +8,7 @@ import schemas
 router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 
 
-@router.post("/", response_model=schemas.ConversationOut, status_code=201)
+@router.post("", response_model=schemas.ConversationOut, status_code=201)
 def create_conversation(payload: schemas.ConversationCreate, db: Session = Depends(get_db)):
     conversation = Conversation()
 
@@ -65,7 +65,7 @@ def send_message(conversation_id: int, payload: schemas.MessageCreate, db: Sessi
     return ai_msg
 
 
-@router.get("/{conversation_id}/messages", response_model=list[schemas.MessageOut])
+@router.get("/{conversation_id}/messages/", response_model=list[schemas.MessageOut])
 def get_messages(conversation_id: int, db: Session = Depends(get_db)):
     conversation = db.query(Conversation).filter(Conversation.id == conversation_id).first()
     if not conversation:
