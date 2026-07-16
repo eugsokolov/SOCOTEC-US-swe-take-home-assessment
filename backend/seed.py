@@ -1,4 +1,5 @@
 """Load the three sample inspection documents into the database."""
+
 import sys
 import os
 

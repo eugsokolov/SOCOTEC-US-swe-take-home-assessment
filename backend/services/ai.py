@@ -27,7 +27,9 @@ def build_document_context(documents: list[Document]) -> str:
 
 
 def build_messages(conversation_id: int, user_message: str, db: Session) -> list[dict]:
-    conversation = db.query(Conversation).filter(Conversation.id == conversation_id).one_or_none()
+    conversation = (
+        db.query(Conversation).filter(Conversation.id == conversation_id).one_or_none()
+    )
     documents = conversation.documents if conversation else []
 
     doc_context = build_document_context(documents)

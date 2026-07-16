@@ -7,7 +7,9 @@ from database import Base
 conversation_documents = Table(
     "conversation_documents",
     Base.metadata,
-    Column("conversation_id", Integer, ForeignKey("conversations.id", ondelete="CASCADE")),
+    Column(
+        "conversation_id", Integer, ForeignKey("conversations.id", ondelete="CASCADE")
+    ),
     Column("document_id", Integer, ForeignKey("documents.id", ondelete="CASCADE")),
 )
 
@@ -24,6 +26,7 @@ class Document(Base):
     def content_length(self) -> int:
         return len(self.content)
 
+
 class Conversation(Base):
     __tablename__ = "conversations"
 
@@ -31,7 +34,9 @@ class Conversation(Base):
     title = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
-    messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
+    messages = relationship(
+        "Message", back_populates="conversation", cascade="all, delete-orphan"
+    )
     documents = relationship("Document", secondary=conversation_documents)
 
     @property
@@ -47,7 +52,9 @@ class Message(Base):
     __tablename__ = "messages"
 
     id = Column(Integer, primary_key=True, index=True)
-    conversation_id = Column(Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False)
+    conversation_id = Column(
+        Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
+    )
     role = Column(String(20), nullable=False)  # "user" or "assistant"
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
