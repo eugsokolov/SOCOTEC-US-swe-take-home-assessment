@@ -1,9 +1,8 @@
 # SOCOTEC US Software Engineer — Take Home Assessment
 
-| | |
-|---|---|
-| **Duration** | You shouldn't spend more than 4 hours. |
-| **Submission** | Private GitHub repository |
+ **Duration:** You shouldn't spend more than 4 hours.
+
+**Submission:** Private GitHub repository 
 
 ---
 
