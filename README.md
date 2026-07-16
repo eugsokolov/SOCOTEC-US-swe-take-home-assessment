@@ -6,7 +6,7 @@
 
 ---
 
-> **Before you start:** Run the app and use it. The work only makes sense once you've seen the system behave.
+> **Before you start:** Run the app and test it out. The work only makes sense once you've seen the system behave.
 
 ---
 
