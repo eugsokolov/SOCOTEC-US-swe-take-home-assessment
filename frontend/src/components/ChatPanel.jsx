@@ -26,15 +26,14 @@ const styles = {
   },
   messages: { flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 12 },
   bubble: {
-    maxWidth: "70%",
     padding: "10px 14px",
     borderRadius: 8,
     fontSize: 13,
     lineHeight: 1.6,
     whiteSpace: "pre-wrap",
   },
-  userBubble: { alignSelf: "flex-end", background: "#0047ab", color: "#fff" },
-  assistantBubble: { alignSelf: "flex-start", background: "#fff", border: "1px solid #e5e7eb", color: "#111827" },
+  userBubble: { alignSelf: "flex-end", maxWidth: "70%", background: "#0047ab", color: "#fff" },
+  assistantBubble: { background: "#fff", border: "1px solid #e5e7eb", color: "#111827" },
   inputRow: {
     padding: 12,
     borderTop: "1px solid #e5e7eb",
@@ -64,6 +63,26 @@ const styles = {
   },
   error: { color: "#b91c1c", fontSize: 12, padding: "0 16px 8px" },
   thinking: { alignSelf: "flex-start", color: "#9ca3af", fontSize: 12, fontStyle: "italic" },
+  messageBlock: { display: "flex", flexDirection: "column", gap: 6, maxWidth: "70%", alignSelf: "flex-start" },
+  citations: {
+    fontSize: 11,
+    color: "#6b7280",
+    paddingLeft: 2,
+    display: "flex",
+    flexDirection: "column",
+    gap: 6,
+  },
+  citationsLabel: { fontWeight: 600, color: "#4b5563" },
+  citationItem: {
+    borderLeft: "2px solid #d1d5db",
+    paddingLeft: 8,
+    display: "flex",
+    flexDirection: "column",
+    gap: 2,
+  },
+  citationDoc: { fontWeight: 600, color: "#374151" },
+  citationQuote: { fontStyle: "italic", color: "#6b7280" },
+  citationMeta: { color: "#9ca3af", fontSize: 10 },
 };
 
 export function ChatPanel({ conversationId, conversationTitle }) {
@@ -113,17 +132,33 @@ export function ChatPanel({ conversationId, conversationTitle }) {
             Ask a question about the selected documents.
           </div>
         )}
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            style={{
-              ...styles.bubble,
-              ...(msg.role === "user" ? styles.userBubble : styles.assistantBubble),
-            }}
-          >
-            {msg.content}
-          </div>
-        ))}
+        {messages.map((msg) =>
+          msg.role === "user" ? (
+            <div key={msg.id} style={{ ...styles.bubble, ...styles.userBubble }}>
+              {msg.content}
+            </div>
+          ) : (
+            <div key={msg.id} style={styles.messageBlock}>
+              <div style={{ ...styles.bubble, ...styles.assistantBubble }}>{msg.content}</div>
+              <div style={styles.citations}>
+                {msg.citations?.length > 0 ? (
+                  <>
+                    <span style={styles.citationsLabel}>Sources</span>
+                    {msg.citations.map((c, i) => (
+                      <div key={`${c.chunk_id}-${i}`} style={styles.citationItem}>
+                        <span style={styles.citationDoc}>{c.document_name}</span>
+                        <span style={styles.citationQuote}>“{c.quote}”</span>
+                        <span style={styles.citationMeta}>{c.chunk_id}</span>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <span>No document sources cited</span>
+                )}
+              </div>
+            </div>
+          )
+        )}
         {sending && <div style={styles.thinking}>Thinking…</div>}
         {error && <div style={styles.error}>{error}</div>}
         <div ref={bottomRef} />

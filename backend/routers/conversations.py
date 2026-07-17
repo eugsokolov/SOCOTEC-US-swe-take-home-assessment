@@ -59,10 +59,13 @@ def send_message(
     db.add(user_msg)
     db.commit()
 
-    ai_content = get_ai_response(conversation_id, payload.content, db)
+    ai_response = get_ai_response(conversation_id, payload.content, db)
 
     ai_msg = Message(
-        conversation_id=conversation_id, role="assistant", content=ai_content
+        conversation_id=conversation_id,
+        role="assistant",
+        content=ai_response.content,
+        citations=[c.to_dict() for c in ai_response.citations],
     )
     db.add(ai_msg)
     db.commit()

@@ -45,11 +45,19 @@ class MessageCreate(BaseModel):
     content: str
 
 
+class CitationOut(BaseModel):
+    document_id: int
+    document_name: str
+    chunk_id: str
+    quote: str
+
+
 class MessageOut(BaseModel):
     id: int
     conversation_id: int
     role: str
     content: str
+    citations: list[CitationOut] | None = None
     created_at: datetime.datetime
 
     model_config = {"from_attributes": True}
