@@ -1,0 +1,44 @@
+# InspectorAI — run with: docker compose up --build
+#
+# Prerequisites:
+#   cp backend/.env.example backend/.env   # add your OPENAI_API_KEY
+#
+# App:     http://localhost:5173
+# API:     http://localhost:8000
+# Health:  http://localhost:8000/health
+# Swagger: http://localhost:8000/docs
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: sqlite:////data/inspector.db
+    volumes:
+      - backend_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend_data:

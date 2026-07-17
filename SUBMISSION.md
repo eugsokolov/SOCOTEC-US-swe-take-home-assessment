@@ -26,6 +26,9 @@ Solution: Refactor model schema and use proper pydantic validation
 8. Problem: Stale conversation title when creating new conversation
 Solution: On first message sent, refetch list of conversations
 
+9. Problem: Diffcult to manage infrastructure
+Solution: dockerize
+
 ## Source Attribution (Part 2)
 
 ### Approach
