@@ -23,6 +23,8 @@ Solution: But in build_document_context should append context string instead of 
 7. Problem: When creating new document, character length shows NaN
 Solution: Refactor model schema and use proper pydantic validation
 
+8. Problem: Stale conversation title when creating new conversation
+Solution: On first message sent, refetch list of conversations
 
 ## Source Attribution (Part 2)
 

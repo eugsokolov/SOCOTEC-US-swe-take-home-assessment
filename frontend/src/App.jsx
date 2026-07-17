@@ -54,9 +54,21 @@ export default function App() {
     try {
       const convs = await api.listConversations();
       setConversations(convs);
+      return convs;
     } catch (err) {
       console.error("Failed to load conversations:", err);
+      return [];
     }
+  }
+
+  async function handleFirstMessage() {
+    const convs = await loadConversations();
+    if (!convs) return;
+    setActiveConversation((prev) => {
+      if (!prev) return prev;
+      const updated = convs.find((c) => c.id === prev.id);
+      return updated ? { ...prev, ...updated } : prev;
+    });
   }
 
   useEffect(() => {
@@ -117,6 +129,7 @@ export default function App() {
         <ChatPanel
           conversationId={activeConversation?.id}
           conversationTitle={activeConversation?.title}
+          onFirstMessage={handleFirstMessage}
         />
       </div>
     </div>

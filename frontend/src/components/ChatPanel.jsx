@@ -85,7 +85,7 @@ const styles = {
   citationMeta: { color: "#9ca3af", fontSize: 10 },
 };
 
-export function ChatPanel({ conversationId, conversationTitle }) {
+export function ChatPanel({ conversationId, conversationTitle, onFirstMessage }) {
   const { messages, sending, error, sendMessage } = useConversation(conversationId);
   const [draft, setDraft] = useState("");
   const bottomRef = useRef(null);
@@ -109,8 +109,10 @@ export function ChatPanel({ conversationId, conversationTitle }) {
     e.preventDefault();
     if (!draft.trim() || sending) return;
     const content = draft.trim();
+    const isFirstMessage = messages.length === 0;
     setDraft("");
     await sendMessage(content);
+    if (isFirstMessage) onFirstMessage?.();
   }
 
   function handleKeyDown(e) {
