@@ -84,8 +84,7 @@ def _strip_invalid_inline_markers(answer: str, valid_ids: set[str]) -> str:
     def repl(match: re.Match) -> str:
         return match.group(0) if match.group(1) in valid_ids else ""
 
-    cleaned = _INLINE_CITATION.sub(repl, answer)
-    return re.sub(r"[ \t]+\n", "\n", re.sub(r" {2,}", " ", cleaned)).strip()
+    return _INLINE_CITATION.sub(repl, answer)
 
 
 def get_ai_response(conversation_id: int, user_message: str, db: Session) -> AIResponse:
