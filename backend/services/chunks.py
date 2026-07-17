@@ -3,20 +3,9 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 
 from models import Document
-
-
-@dataclass(frozen=True)
-class Chunk:
-    """A labeled excerpt provided to the model for a single request."""
-
-    chunk_id: str  # request-scoped label, e.g. "C1"
-    document_id: int
-    document_name: str
-    text: str
-    index: int  # position within its source document
+from schemas import Chunk
 
 
 _SECTION_SPLIT = re.compile(r"\n\s*\n+")

@@ -1,65 +1,18 @@
 import json
 import os
 import re
-from dataclasses import dataclass
 
 from openai import OpenAI
 from sqlalchemy.orm import Session
 
+from consts import SYSTEM_PROMPT
 from models import Conversation, Document, Message
+from schemas import AIResponse, Citation
 from services.chunks import Chunk, format_chunk_context, quote_in_chunk, retrieve_chunks
-
-
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-
-SYSTEM_PROMPT = """You are InspectorAI, an assistant that helps engineers and project managers \
-analyze construction inspection reports.
-
-Answer ONLY using the retrieved excerpts provided below. If the excerpts are insufficient, \
-say so clearly rather than guessing.
-
-You must respond with a JSON object of this exact shape:
-{
-  "answer": "<natural-language reply; you may include inline markers like [C1] after claims>",
-  "citations": [
-    {
-      "chunk_id": "C1",
-      "quote": "<short verbatim quote copied from that chunk>"
-    }
-  ]
-}
-
-Citation rules:
-- Cite every chunk you relied on. Use only chunk IDs that appear in the retrieved excerpts.
-- Each citation MUST include a quote that appears verbatim (modulo whitespace) in that chunk.
-- If you cannot ground the answer in any excerpt, return "citations": [].
-- Do not invent chunk IDs, document names, or quotes.
-- Prefer one citation per supporting claim; multiple citations are fine when needed."""
-
 
 _INLINE_CITATION = re.compile(r"\[(C\d+)\]")
 
-
-@dataclass
-class Citation:
-    document_id: int
-    document_name: str
-    chunk_id: str
-    quote: str
-
-    def to_dict(self) -> dict:
-        return {
-            "document_id": self.document_id,
-            "document_name": self.document_name,
-            "chunk_id": self.chunk_id,
-            "quote": self.quote,
-        }
-
-
-@dataclass
-class AIResponse:
-    content: str
-    citations: list[Citation]
+client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
 def build_messages(
@@ -152,9 +105,7 @@ def get_ai_response(conversation_id: int, user_message: str, db: Session) -> AIR
     except json.JSONDecodeError:
         return AIResponse(content=raw, citations=[])
 
-    answer = payload.get("answer")
-    if not isinstance(answer, str) or not answer.strip():
-        answer = raw
+    answer = payload.get("answer", "")
 
     citations = _validate_citations(payload.get("citations"), chunks)
     valid_ids = {c.chunk_id for c in citations}

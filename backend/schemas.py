@@ -1,5 +1,6 @@
 import datetime
 from pydantic import BaseModel
+from dataclasses import dataclass
 
 
 class DocumentCreate(BaseModel):
@@ -61,3 +62,36 @@ class MessageOut(BaseModel):
     created_at: datetime.datetime
 
     model_config = {"from_attributes": True}
+
+
+@dataclass
+class Citation:
+    document_id: int
+    document_name: str
+    chunk_id: str
+    quote: str
+
+    def to_dict(self) -> dict:
+        return {
+            "document_id": self.document_id,
+            "document_name": self.document_name,
+            "chunk_id": self.chunk_id,
+            "quote": self.quote,
+        }
+
+
+@dataclass
+class AIResponse:
+    content: str
+    citations: list[Citation]
+
+
+@dataclass(frozen=True)
+class Chunk:
+    """A labeled excerpt provided to the model for a single request."""
+
+    chunk_id: str  # request-scoped label, e.g. "C1"
+    document_id: int
+    document_name: str
+    text: str
+    index: int  # position within its source document
