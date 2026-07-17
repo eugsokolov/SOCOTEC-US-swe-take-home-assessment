@@ -1,14 +1,15 @@
-"""Load the three sample inspection documents into the database."""
+"""Load the three sample inspection documents into the database.
 
-import sys
-import os
+Usage:
+  python seed.py              # seed only if documents table is empty
+  python seed.py --reset-db   # drop all tables, recreate, and reseed
+"""
 
-# sys.path.insert(0, os.path.join(os.path.dirname(__file__), "backend"))
+import argparse
 
 from database import SessionLocal, engine, Base
+import models  # noqa: F401 — register all tables on Base.metadata
 from models import Document
-
-Base.metadata.create_all(bind=engine)
 
 DOCUMENTS = [
     {
@@ -99,13 +100,27 @@ RECOMMENDED NEXT STEPS
 ]
 
 
-def seed():
+def reset_db() -> None:
+    """Drop all tables and recreate an empty schema."""
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    print("Dropped and recreated all tables.")
+
+
+def seed(*, reset: bool = False) -> None:
+    if reset:
+        reset_db()
+    else:
+        Base.metadata.create_all(bind=engine)
+
     db = SessionLocal()
     try:
-        existing = db.query(Document).count()
-        if existing > 0:
-            print(f"Database already has {existing} document(s). Skipping seed.")
-            return
+        if not reset:
+            existing = db.query(Document).count()
+            if existing > 0:
+                print(f"Database already has {existing} document(s). Skipping seed.")
+                print("Re-run with --reset-db to wipe data and reseed.")
+                return
 
         for data in DOCUMENTS:
             db.add(Document(**data))
@@ -115,5 +130,16 @@ def seed():
         db.close()
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Seed sample inspection documents.")
+    parser.add_argument(
+        "--reset-db",
+        action="store_true",
+        help="Drop all tables, recreate the schema, and reseed from scratch.",
+    )
+    args = parser.parse_args()
+    seed(reset=args.reset_db)
+
+
 if __name__ == "__main__":
-    seed()
+    main()
