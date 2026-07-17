@@ -1,5 +1,29 @@
 # Submission Notes
 
+### Part 1 — Find and Fix the Bugs
+
+1. Problem: Failed package installation of pydantic-core
+Solution: use latest sqlalchemy and pydantic
+
+2. Problem: No document data after initialization with seed.py
+Solution: Incorrect reference to db directory, quick fix to move seed.py to backend/ directory.
+
+3. Nit: Poor route name convention, leading to redirects
+Solution: Fix trailing slashes in POST requests and leave in GET requests. Have client.js match route naming from backend.
+
+4. Problem: Conversation (and messages) not initialized properly
+Solution: Properly useEffect to call api call to load conversation on init, similarly for messages (reload messages when switching conversations)
+
+5. Problem: Each conversation shows all messages
+Solution: In get_messages, filter messages by given conversation_id
+
+6. Problem: AI not aware of all documents selected when creating a conversation
+Solution: But in build_document_context should append context string instead of reassigning on iteration of documents
+
+7. Problem: When creating new document, character length shows NaN
+Solution: Refactor model schema and use proper pydantic validation
+
+
 ## Source Attribution (Part 2)
 
 ### Approach
