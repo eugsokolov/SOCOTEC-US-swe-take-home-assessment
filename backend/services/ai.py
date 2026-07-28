@@ -88,6 +88,8 @@ def _strip_invalid_inline_markers(answer: str, valid_ids: set[str]) -> str:
 
 
 def get_ai_response(conversation_id: int, user_message: str, db: Session) -> AIResponse:
+    # user_message_with_intent = find_intent(user_message)
+
     messages, chunks = build_messages(conversation_id, user_message, db)
 
     response = client.chat.completions.create(

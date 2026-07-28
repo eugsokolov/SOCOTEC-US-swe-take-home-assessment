@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import stopwords
 
 from models import Document
 from schemas import Chunk
@@ -10,7 +11,7 @@ from schemas import Chunk
 
 _SECTION_SPLIT = re.compile(r"\n\s*\n+")
 _TOKEN = re.compile(r"[a-z0-9]+", re.IGNORECASE)
-
+STOPWORDS = set(stopwords.safe_get_stopwords('en'))
 
 def _normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
@@ -50,7 +51,7 @@ def chunk_document(document: Document) -> list[tuple[int, str]]:
 
 
 def _tokenize(text: str) -> set[str]:
-    return {t.lower() for t in _TOKEN.findall(text) if len(t) > 2}
+    return {t.lower() for t in _TOKEN.findall(text) if t not in STOPWORDS}
 
 
 def _score(query_tokens: set[str], chunk_text: str) -> float:
